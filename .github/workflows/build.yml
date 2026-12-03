@@ -9,30 +9,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
-        celery-version: ['5.2.*', '5.3.*', '5.4.*', '5.5.*', '5.6.*']
-        tornado-version: ['6.5.7']
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
+        celery-version: ['5.4.*', '5.5.*', '5.6.*']
+        tornado-version: ['6.6.1']
         exclude:
-          - python-version: '3.12'
-            celery-version: '5.2.*'
-          - python-version: '3.13'
-            celery-version: '5.2.*'
-          - python-version: '3.13'
-            celery-version: '5.3.*'
           - python-version: '3.13'
             celery-version: '5.4.*'
-          - python-version: '3.14'
-            celery-version: '5.2.*'
-          - python-version: '3.14'
-            celery-version: '5.3.*'
           - python-version: '3.14'
             celery-version: '5.4.*'
           - python-version: '3.14'
             celery-version: '5.5.*'
-          - python-version: '3.15'
-            celery-version: '5.2.*'
-          - python-version: '3.15'
-            celery-version: '5.3.*'
           - python-version: '3.15'
             celery-version: '5.4.*'
           - python-version: '3.15'
