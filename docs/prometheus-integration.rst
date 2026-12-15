@@ -68,6 +68,13 @@ The table below lists the Prometheus metrics exposed by Flower.
 +---------------------------------------------------+----------------------------------------------------------------------+--------------------+-----------------+
 | flower_worker_number_of_currently_executing_tasks | Number of tasks currently executing at this worker.                  | worker             | gauge           |
 +---------------------------------------------------+----------------------------------------------------------------------+--------------------+-----------------+
+| flower_worker_max_concurrency                     | Maximum pool concurrency from the latest worker inspection.          | worker             | gauge           |
++---------------------------------------------------+----------------------------------------------------------------------+--------------------+-----------------+
+
+``flower_worker_max_concurrency`` comes from ``pool.max-concurrency`` in Celery's
+worker statistics. It is updated on inspection, not on each heartbeat or
+scrape, and is absent for pools that do not report a limit. For autoscaling
+workers, the limit is not the number of currently running processes.
 
 Using Metric Labels
 -------------------

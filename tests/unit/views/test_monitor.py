@@ -37,6 +37,18 @@ class PrometheusTests(AsyncHTTPTestCase):
         self.assertTrue(f'flower_worker_online{{worker="{worker_name}"}} 1.0' in metrics)
         self.assertTrue(f'flower_worker_number_of_currently_executing_tasks{{worker="{worker_name}"}} 1.0' in metrics)
 
+    def test_worker_max_concurrency_from_inspection(self):
+        worker = 'pool-worker'
+        label = f'flower_worker_max_concurrency{{worker="{worker}"}}'
+        for limit in (4, 2):
+            self._app.inspector._on_update(worker, 'stats', {'pool': {'max-concurrency': limit}})
+            metrics = self.get('/metrics').body.decode('utf-8')
+            self.assertIn(f'{label} {limit}.0', metrics)
+
+        # A worker can restart with a pool that does not report a limit.
+        self._app.inspector._on_update(worker, 'stats', {'pool': {}})
+        self.assertNotIn(label, self.get('/metrics').body.decode('utf-8'))
+
     def test_task_runtime_metric_observed_from_events(self):
         state = EventsState()
         worker_name = 'runtime-worker'
@@ -186,7 +198,7 @@ class PrometheusTests(AsyncHTTPTestCase):
         state.metrics.number_of_prefetched_tasks.labels(
             worker_name, task_name).set(1)
         self._app.events.state = state
-        self._app.inspector.workers[worker_name] = {'stats': {}}
+        self._app.inspector._on_update(worker_name, 'stats', {'pool': {'max-concurrency': 4}})
 
         self.assertFalse(state.workers[worker_name].alive)
         with self.mock_option('purge_offline_workers', 60):
