@@ -52,6 +52,11 @@ class PrometheusMetrics:
             ['worker', 'task']
         )
         self.worker_online = Gauge('flower_worker_online', "Worker online status", ['worker'])
+        self.worker_max_concurrency = Gauge(
+            'flower_worker_max_concurrency',
+            "Maximum pool concurrency reported by the last worker inspection",
+            ['worker']
+        )
         self.worker_number_of_currently_executing_tasks = Gauge(
             'flower_worker_number_of_currently_executing_tasks',
             "Number of tasks currently executing at a worker",
@@ -85,6 +90,14 @@ class PrometheusMetrics:
         if event['type'] == 'worker-heartbeat' and event.get('active') is not None:
             self.worker_number_of_currently_executing_tasks.labels(worker).set(event['active'])
 
+    def observe_worker_stats(self, worker, stats):
+        pool = stats.get('pool')
+        limit = pool.get('max-concurrency') if isinstance(pool, dict) else None
+        if isinstance(limit, int) and not isinstance(limit, bool) and limit >= 0:
+            self.worker_max_concurrency.labels(worker).set(limit)
+        else:
+            self.worker_max_concurrency.remove(worker)
+
     def remove_workers(self, worker_names):
         metrics = (
             self.events,
@@ -92,6 +105,7 @@ class PrometheusMetrics:
             self.prefetch_time,
             self.number_of_prefetched_tasks,
             self.worker_online,
+            self.worker_max_concurrency,
             self.worker_number_of_currently_executing_tasks,
         )
         removed_workers = set()

@@ -6,6 +6,8 @@ from functools import partial
 
 from kombu.exceptions import OperationalError
 
+from .events import get_prometheus_metrics
+
 logger = logging.getLogger(__name__)
 
 
@@ -70,6 +72,7 @@ class Inspector:
             broker = consumer.get('broker', {})
             # Temporary fix for issue #1512, until Celery sanitizes broker statistics.
             broker.pop('alternates', None)
+            get_prometheus_metrics().observe_worker_stats(workername, response)
 
         info = self.workers[workername]
         info[method] = response
